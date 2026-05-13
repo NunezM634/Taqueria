@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Taquería Crucitos</title>
+
+<style>
+:root{
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1f2937;
+    --primary:#ff5722;
+    --sidebar:#111827;
+}
+body.dark{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:#e5e7eb;
+}
+
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    display:flex;
+    background:var(--bg);
+    color:var(--text);
+    transition:0.3s;
+}
+
+.sidebar{
+    width:250px;
+    background:var(--sidebar);
+    color:white;
+    height:100vh;
+    padding:20px;
+    box-shadow:4px 0 20px rgba(0,0,0,0.3);
+}
+.sidebar h2{
+    text-align:center;
+    margin-bottom:25px;
+}
+.sidebar button{
+    width:100%;
+    margin:8px 0;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#1f2937;
+    color:#e5e7eb;
+    cursor:pointer;
+    transition:0.3s;
+}
+.sidebar button:hover{
+    background:var(--primary);
+    transform:translateX(5px);
+}
+
+.content{
+    flex:1;
+    padding:30px;
+}
+
+.card{
+    background:var(--card);
+    padding:18px;
+    margin:10px 0;
+    border-radius:12px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+    transition:0.3s;
+}
+.card:hover{
+    transform:translateY(-4px);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:500px){.grid{grid-template-columns:1fr;}}
+
+.tickets-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-top:20px;
+}
+
+@media(max-width:900px){
+    .tickets-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:600px){
+    .tickets-grid{
+        grid-template-columns:1fr;
+    }
+}
+
+.ticket-card{
+    background:var(--card);
+    border-radius:12px;
+    padding:15px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    border-top:5px solid var(--primary);
+}
+
+.ticket-card h3{
+    margin-top:0;
+}
+
+.ticket-producto{
+    display:flex;
+    justify-content:space-between;
+    padding:4px 0;
+    border-bottom:1px dashed rgba(0,0,0,0.1);
+}
+
+.btn-entregar{
+    width:100%;
+    margin-bottom:15px;
+    background:#16a34a;
+    font-weight:bold;
+}
+
+.btn-entregar:hover{
+    background:#15803d;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:var(--primary);
+    color:white;
+    cursor:pointer;
+}
+
+.section{display:none;}
+.active{display:block;}
+
+#loginScreen{
+    margin:auto;
+}
+#loginScreen .card{
+    width:320px;
+    text-align:center;
+}
+
+.toggle{
+    position:absolute;
+    top:15px;
+    right:20px;
+    background:var(--primary);
+    border-radius:20px;
+    padding:8px 12px;
+    color:white;
+    cursor:pointer;
+}
+
+#carritoLista p{
+    background:rgba(0,0,0,0.05);
+    padding:6px;
+    border-radius:6px;
+}
+
+#ticketContenido{
+    font-family:monospace;
+}
+</style>
+</head>
+
+<body>
+
+<div class="toggle" onclick="toggleDark()">🌙 / ☀️</div>
+
+<div id="loginScreen">
+    <div class="card">
+        <h2>🌮 Login</h2>
+        <input type="text" id="username" placeholder="Usuario">
+        <input type="password" id="password" placeholder="Contraseña">
+        <button onclick="login()">Ingresar</button>
+    </div>
+</div>
+
+<div id="sistema" style="display:none; width:100%;">
+<div class="sidebar">
+    <h2>🌮 Taquería Crucitos</h2>
+    <button onclick="mostrar('ventas')">🛒 Ventas</button>
+    <button onclick="verificarManager('empleados')">👷 Empleados</button>
+    <button onclick="verificarManager('usuarios')">🔐 Usuarios</button>
+    <button onclick="mostrar('pantallaTicket')">🧾 Ticket</button>
+    <button onclick="mostrar('mesas')">🪑 Mesas</button>
+    <button onclick="mostrar('pedidos')">📋 Pedidos</button>
+    <button onclick="logout()">🚪 Salir</button>
+</div>
+
+<div class="content">
+
+<div id="ventas" class="section active">
+<h2>Ventas</h2>
+
+<div class="grid">
+<div class="card" onclick="mostrarCategoria('tacos')">🌮 Tacos</div>
+<div class="card" onclick="mostrarCategoria('acompanantes')">🍟 Acompañantes</div>
+<div class="card" onclick="mostrarCategoria('refrescos')">🥤 Refrescos</div>
+<div class="card" onclick="mostrarCategoria('extras')">🧀 Extras</div>
+</div>
+
+<div id="menuGrid" class="grid"></div>
+
+<div class="card">
+<h3>Carrito</h3>
+<div id="carritoLista"></div>
+<h3>Total: $<span id="total">0</span></h3>
+<button onclick="generarTicket()">Generar Ticket</button>
+</div>
+</div>
+
+<div id="empleados" class="section">
+    <h2>Registro de Empleados</h2>
+    <input id="eNombre" placeholder="Nombre">
+    <input id="eApellido" placeholder="Apellidos">
+    <input id="eEdad" type="number" placeholder="Edad">
+    <input id="eDireccion" placeholder="Dirección">
+    <input id="eTelefono" placeholder="Teléfono">
+    <input id="ePuesto" placeholder="Puesto">
+    <input id="eSueldo" type="number" placeholder="Sueldo">
+    <button onclick="agregarEmpleado()">Guardar Empleado</button>
+    <div id="listaEmpleados"></div>
+</div>
+
+<div id="usuarios" class="section">
+    <h2>Crear Nuevos Usuarios</h2>
+    <input id="newUser" placeholder="Nombre de Usuario">
+    <input id="newPass" type="password" placeholder="Contraseña">
+    <select id="role">
+        <option value="empleado">Empleado</option>
+        <option value="manager">Manager</option>
+    </select>
+    <button onclick="crearUsuarioSistema()">Crear Usuario</button>
+    <div id="listaUsuarios"></div>
+</div>
+
+<!-- SOLO UN TICKET -->
+<div id="pantallaTicket" class="section">
+<div class="card" id="ticketContenido"></div>
+<button onclick="imprimirTicket()">🖨 Imprimir</button>
+<button onclick="mostrar('ventas')">Volver</button>
+</div>
+
+<div id="mesas" class="section">
+    <h2>Estado de Mesas</h2>
+    <div id="listaMesas"></div>
+</div>
+
+<div id="pedidos" class="section">
+    <h2>📋 Pedidos Activos</h2>
+
+    <div id="listaPedidos" class="tickets-grid"></div>
+</div>
+
+</div></div>
+
+<script>
+let ticketActual = null;
+let numeroTicket = JSON.parse(localStorage.getItem('numeroTicket')) || 1;
+let ventas = JSON.parse(localStorage.getItem('ventas')) || [];
+let mesas = JSON.parse(localStorage.getItem('mesas')) || [
+{id:1, estado:"libre"},
+{id:2, estado:"libre"},
+{id:3, estado:"libre"},
+{id:4, estado:"libre"},
+{id:5, estado:"libre"}
+];
+
+function toggleDark(){
+    document.body.classList.toggle("dark");
+}
+
+let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [
+{user:"admin",pass:"1234",role:"manager"},
+{user:"empleado1",pass:"1234",role:"empleado"}
+];
+
+let productos = [
+
+/* TACOS */
+{nombre:"Taco campechano",precio:35,categoria:"tacos"},
+{nombre:"Taco pirata",precio:35,categoria:"tacos"},
+{nombre:"Taco gringa",precio:35,categoria:"tacos"},
+{nombre:"Taco individual",precio:12,categoria:"tacos"},
+{nombre:"Taco individual con queso",precio:15,categoria:"tacos"},
+{nombre:"Taco individual con queso y aguacate",precio:20,categoria:"tacos"},
+{nombre:"Sincronizadas",precio:30,categoria:"tacos"},
+
+/* ACOMPAÑANTES */
+{nombre:"Orden asada",precio:60,categoria:"acompanantes"},
+{nombre:"Orden de trompo",precio:60,categoria:"acompanantes"},
+{nombre:"Orden mixta",precio:65,categoria:"acompanantes"},
+{nombre:"Hamburguesa sencilla",precio:45,categoria:"acompanantes"},
+{nombre:"Trompoburguer",precio:50,categoria:"acompanantes"},
+{nombre:"Hamburguesa con carne asada",precio:65,categoria:"acompanantes"},
+{nombre:"Hamburguesa mixta",precio:80,categoria:"acompanantes"},
+{nombre:"Hamburguesa doble",precio:60,categoria:"acompanantes"},
+{nombre:"Papa sencilla",precio:65,categoria:"acompanantes"},
+{nombre:"Papa trompo/asada/mixta",precio:60,categoria:"acompanantes"},
+
+/* EXTRAS */
+{nombre:"Queso extra",precio:10,categoria:"extras"},
+{nombre:"Aguacate extra",precio:10,categoria:"extras"},
+{nombre:"Cebolla asada",precio:15,categoria:"extras"},
+
+/* BEBIDAS */
+{nombre:"Agua de sabor",precio:20,categoria:"refrescos"},
+{nombre:"Refresco",precio:20,categoria:"refrescos"},
+{nombre:"Agua de botella natural",precio:20,categoria:"refrescos"}
+
+];
+
+
+let clientes = JSON.parse(localStorage.getItem('clientes')) || [];
+let empleados = JSON.parse(localStorage.getItem('empleados')) || [];
+
+let usuarioActual = null;
+let carrito = [];
+
+function login(){
+let u=username.value;
+let p=password.value;
+let encontrado=usuarios.find(x=>x.user===u && x.pass===p);
+if(encontrado){
+usuarioActual=encontrado;
+loginScreen.style.display="none";
+sistema.style.display="flex";
+}else{alert("Datos incorrectos");}
+}
+
+function logout(){location.reload();}
+
+function mostrar(id){
+    document.querySelectorAll(".section").forEach(sec=>sec.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    if(id === "mesas") renderMesas();
+    if(id === "pedidos") renderPedidos();
+}
+
+function verificarManager(id){
+if(usuarioActual.role==="manager"){mostrar(id);}
+else{alert("Solo manager");}
+}
+
+function mostrarCategoria(cat){
+menuGrid.innerHTML="";
+let filtrados = productos.filter(p=>p.categoria===cat);
+filtrados.forEach(p=>{
+menuGrid.innerHTML+=`
+<div class="card">
+<h3>${p.nombre}</h3>
+<p>$${p.precio}</p>
+<button onclick="agregarProductoCarrito('${p.nombre}',${p.precio})">Agregar</button>
+</div>`;
+});
+}
+
+function agregarProductoCarrito(nombre,precio){
+carrito.push({nombre,precio});
+actualizarCarrito();
+}
+
+function actualizarCarrito(){
+carritoLista.innerHTML="";
+let totalCalc=0;
+
+carrito.forEach(p=>{
+carritoLista.innerHTML+=`<p>${p.nombre} - $${p.precio}</p>`;
+totalCalc+=p.precio;
+});
+
+document.getElementById("total").innerText=totalCalc;
+}
+
+function generarTicket(){
+    if(carrito.length===0){
+        alert("Carrito vacío");
+        return;
+    }
+
+    let mesaAsignada = asignarMesa();
+    if(!mesaAsignada) return;
+
+    let total = carrito.reduce((s,p)=>s+p.precio,0);
+    let fecha = new Date().toLocaleString();
+
+    let contenido = `
+        <h2>🌮 TAQUERÍA CRUCITOS</h2>
+        <p>Ticket N°: ${numeroTicket}</p>
+        <p>Mesa: ${mesaAsignada}</p>
+        <p>${fecha}</p>
+        <p>Atendido por: ${usuarioActual.user}</p>
+        <hr>
+    `;
+
+    carrito.forEach(p=>{
+        contenido += `
+        <div class="item">
+            <span>${p.nombre}</span>
+            <span>$${p.precio}</span>
+        </div>`;
+    });
+
+    contenido += `
+        <hr>
+        <h3>Total: $${total}</h3>
+        <p style="text-align:center;">¡Gracias por su compra!</p>
+    `;
+
+    document.getElementById("ticketContenido").innerHTML = contenido;
+
+        ticketActual = numeroTicket;
+
+ventas.push({
+    ticket: numeroTicket,
+    fecha: fecha,
+    usuario: usuarioActual.user,
+    total: total,
+    mesa: mesaAsignada,
+    productos: [...carrito],
+    entregado:false
+});
+
+    localStorage.setItem('ventas', JSON.stringify(ventas));
+
+    // 💾 NUMERO DE TICKET
+    numeroTicket++;
+    localStorage.setItem('numeroTicket', JSON.stringify(numeroTicket));
+
+    carrito = [];
+    actualizarCarrito();
+
+    renderPedidos();
+    renderMesas();
+
+    mostrar("pantallaTicket");
+}
+
+function imprimirTicket(){
+    let contenido = document.getElementById("ticketContenido").innerHTML;
+
+    let ventana = window.open("", "", "width=300,height=600");
+
+    ventana.document.write(`
+        <html>
+        <head>
+        <title>Ticket</title>
+        <style>
+            @page { margin: 0; }
+
+            body{
+                font-family: monospace;
+                width: 80mm;
+                margin: 0;
+                padding: 10px;
+            }
+
+            h2,h3,p{
+                text-align:center;
+                margin:5px 0;
+            }
+
+            hr{
+                border:none;
+                border-top:1px dashed #000;
+                margin:8px 0;
+            }
+
+            .item{
+                display:flex;
+                justify-content:space-between;
+            }
+        </style>
+        </head>
+
+        <body onload="window.print(); window.close();">
+            ${contenido}
+        </body>
+        </html>
+    `);
+
+    ventana.document.close();
+}
+
+function asignarMesa(){
+    let mesaLibre = mesas.find(m => m.estado === "libre");
+
+    if(!mesaLibre){
+        alert("No hay mesas disponibles");
+        return null;
+    }
+
+    mesaLibre.estado = "ocupada";
+    localStorage.setItem('mesas', JSON.stringify(mesas));
+    return mesaLibre.id;
+}
+
+function liberarMesa(idMesa){
+    let mesa = mesas.find(m => m.id === idMesa);
+    if(mesa){
+        mesa.estado = "libre";
+        localStorage.setItem('mesas', JSON.stringify(mesas));
+    }
+}
+
+function renderMesas(){
+    listaMesas.innerHTML="";
+    mesas.forEach(m=>{
+        listaMesas.innerHTML += `
+        <div class="card">
+            <h3>Mesa ${m.id}</h3>
+            <p>Estado: ${m.estado}</p>
+        </div>`;
+    });
+}
+
+function renderPedidos(){
+
+    let pendientes = ventas.filter(v => !v.entregado);
+
+    listaPedidos.innerHTML = "";
+
+    if(pendientes.length === 0){
+        listaPedidos.innerHTML = "<p>No hay pedidos activos</p>";
+        return;
+    }
+
+    pendientes.forEach(v=>{
+
+        let productosHTML = "";
+
+        v.productos.forEach(p=>{
+            productosHTML += `
+                <div class="ticket-producto">
+                    <span>${p.nombre}</span>
+                    <span>$${p.precio}</span>
+                </div>
+            `;
+        });
+
+        listaPedidos.innerHTML += `
+
+        <div class="ticket-card">
+
+            <button class="btn-entregar"
+                onclick="entregarPedidoPorId(${v.ticket})">
+                ✅ ENTREGAR
+            </button>
+
+            <h3>🎟 Ticket #${v.ticket}</h3>
+
+            <p><b>Mesa:</b> ${v.mesa}</p>
+
+            <p><b>Atendió:</b> ${v.usuario}</p>
+
+            <hr>
+
+            ${productosHTML}
+
+            <hr>
+
+            <h3>Total: $${v.total}</h3>
+
+        </div>
+        `;
+    });
+}
+
+    pendientes.forEach(v=>{
+        listaPedidos.innerHTML += `
+        <div class="card">
+            <h3>Ticket ${v.ticket}</h3>
+            <p>Mesa: ${v.mesa}</p>
+            <p>Total: $${v.total}</p>
+            <button onclick="entregarPedidoPorId(${v.ticket})">
+                ✅ Entregar
+            </button>
+        </div>`;
+    });
+
+function entregarPedidoPorId(id){
+    let venta = ventas.find(v => v.ticket === id);
+
+    if(!venta) return;
+
+    if(venta.entregado){
+        alert("Ya fue entregado");
+        return;
+    }
+
+    liberarMesa(venta.mesa);
+    venta.entregado = true;
+
+    localStorage.setItem('ventas', JSON.stringify(ventas));
+
+    alert("Pedido entregado y mesa liberada");
+
+    renderPedidos();
+    renderMesas();
+}
+
+function agregarEmpleado(){
+    let info = {
+        nombre: eNombre.value,
+        apellido: eApellido.value,
+        edad: eEdad.value,
+        direccion: eDireccion.value,
+        telefono: eTelefono.value,
+        puesto: ePuesto.value,
+        sueldo: eSueldo.value
+    };
+
+    empleados.push(info);
+    localStorage.setItem('empleados', JSON.stringify(empleados));
+    renderEmpleados();
+
+    // 🧹 LIMPIAR CAMPOS
+    eNombre.value = "";
+    eApellido.value = "";
+    eEdad.value = "";
+    eDireccion.value = "";
+    eTelefono.value = "";
+    ePuesto.value = "";
+    eSueldo.value = "";
+}
+
+function renderEmpleados(){
+listaEmpleados.innerHTML="";
+    empleados.forEach(e=>{
+        listaEmpleados.innerHTML+=`
+        <div class="card">
+            <p><b>Nombre:</b> ${e.nombre}</p>
+            <p><b>Apellido:</b> ${e.apellido}</p>
+            <p><b>Edad:</b> ${e.edad}</p>
+            <p><b>Dirección:</b> ${e.direccion}</p>
+            <p><b>Teléfono:</b> ${e.telefono}</p>
+            <p><b>Puesto:</b> ${e.puesto}</p>
+            <p><b>Sueldo:</b> $${e.sueldo}</p>
+        </div>`;
+});
+}
+
+function crearUsuarioSistema(){
+let u=newUser.value;
+let p=newPass.value;
+let r=role.value;
+usuarios.push({user:u,pass:p,role:r});
+localStorage.setItem('usuarios',JSON.stringify(usuarios));
+actualizarUsuarios();
+}
+
+function actualizarUsuarios(){
+listaUsuarios.innerHTML="";
+usuarios.forEach(x=>{
+listaUsuarios.innerHTML+=`<div class="card">${x.user}</div>`;
+});
+}
+
+renderEmpleados();
+actualizarUsuarios();
+
+</script>
+</body>
+</html>
